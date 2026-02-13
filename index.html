@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine & Our Memories</title>
+    
+    <style>
+        /* 1. ตั้งค่าสีและ Font */
+        :root {
+--primary-soft: #fff9f0;    /* สีครีมสว่าง (พื้นหลังเว็บ) */
+    --secondary-soft: #fdf2f2;  /* สีชมพูขาว (ส่วนประกอบรอง) */
+    --accent-pink: #740A03;     /* สีชมพูพาสเทล (จุดเด่น) */
+    --text-dark: #5d4037;       /* สีน้ำตาลเข้ม (ตัวอักษร - อ่านง่ายกว่าม่วงเข้ม) */
+            --envelope-color: #A82323;
+            --envelope-shadow: #EDDCC6
+            ;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-soft) 0%, var(--secondary-soft) 100%);
+            color: var(--text-dark);
+            font-family: 'Kanit', 'Tahoma', sans-serif;
+            margin: 0;
+            padding-bottom: 50px;
+            overflow-x: hidden;
+            text-align: center;
+        }
+
+        /* 2. เอฟเฟกต์หัวใจพื้นหลัง */
+        .heart-bg {
+            position: fixed;
+            top: -5%;
+            color: #A82323(255, 0, 85, 1);
+            user-select: none;
+            z-index: 0;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* --- 3. สไตล์ซองจดหมาย (แบบปรับปรุงความลื่นไหล) --- */
+.envelope-container {
+    display: flex;
+    justify-content: center;
+    margin-top:200px; /* เพิ่มระยะห่างจากหัวข้อด้านบน */
+    margin-bottom: 40px; 
+    z-index: 100;
+    position: relative;
+    perspective: 1000px;
+}
+
+.envelope-wrapper {
+    position: relative;
+    width: 450px;   /* ขยายความกว้าง */
+    height: 300px;  /* ขยายความสูง */
+    cursor: pointer;
+    margin: 0 auto; /* บังคับให้อยู่กึ่งกลางหน้าจอ */
+}
+
+
+.envelope {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--envelope-color);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-radius: 0 0 10px 10px;
+}
+
+/* ฝาซองจดหมาย (ด้านบน) */
+/* ฝาซองบน */
+
+.envelope::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; z-index: 4;
+    border-top: 160px solid var(--envelope-shadow);
+    border-left: 225px solid transparent;  /* ครึ่งหนึ่งของ 450 */
+    border-right: 225px solid transparent; /* ครึ่งหนึ่งของ 450 */
+    transform-origin: top;
+    transition: transform 0.8s ease;
+}
+
+/* ตัวซองพับ */
+.envelope::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; z-index: 3;
+    border-top: 150px solid transparent;   /* ครึ่งหนึ่งของ 300 */
+    border-right: 225px solid var(--envelope-color);
+    border-bottom: 150px solid var(--envelope-color);
+    border-left: 225px solid var(--envelope-color);
+    border-radius: 0 0 10px 10px;
+}
+
+/* แผ่นจดหมายที่ซ่อนอยู่ */
+.letter {
+    position: absolute;
+    bottom: 10px;
+    left: 25px;      /* ขยับเข้ามาจากขอบซอง */
+    width: 400px;    /* แคบกว่า wrapper (450 - 50) */
+    height: 280px;   /* สูงเกือบเท่าซอง */
+    background-color: white;
+    z-index: 2;
+    padding: 20px;
+    box-sizing: border-box; /* สำคัญมาก! เพื่อไม่ให้ padding ดันจดหมายล้น */
+    transition: transform 0.6s ease;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.letter img {
+    width: 150%;
+    height: 140px; /* ปรับสัดส่วนรูปในจดหมาย */
+    object-fit: cover;
+    border-radius: 2px;
+    margin-bottom: 1px;
+}
+
+/* ตัวซีลหัวใจ */
+.heart-seal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    background-color: #ffffff; /* สีแดงสด */
+    /* จัดตำแหน่งให้อยู่กึ่งกลางพอดี */
+    transform: translate(-50%, -15px) rotate(-45deg); 
+    z-index: 5;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.heart-seal::before, .heart-seal::after {
+    content: "";
+    position: absolute;
+    width: 30px;
+    height: 30px;
+    background-color: #ffffff; /* สีแดงสด */
+    border-radius: 100%; /* ใช้ 50% หรือ 100% ก็ได้ครับ เพื่อให้กลม */
+}
+
+/* สร้างส่วนโค้งของหัวใจฝั่งซ้ายและขวา */
+.heart-seal::before { top: -15px; left: 0; }
+.heart-seal::after { left: 15px; top: 0; }
+/* --- คำสั่ง Hover (เมื่อเมาส์ชี้) --- */
+.envelope-wrapper:hover .envelope::before {
+    transform: rotateX(180deg);
+    z-index: 1; /* พลิกฝาไปข้างหลัง */
+}
+
+.envelope-wrapper:hover .letter {
+    transform: translateY(-160px) scale(1.05); /* ดึงจดหมายขึ้นและขยายขนาดเล็กน้อย */
+    z-index: 1;
+}
+
+.envelope-wrapper:hover .heart-seal {
+    opacity: 0;
+    transform: translate(-50%, -15px) rotate(-45deg) scale(0.5);
+}
+        /* 4. สไตล์ตารางและองค์ประกอบอื่นๆ */
+        table {
+            background-color: rgb(255, 255, 255);
+            border-collapse: collapse;
+            border-radius: 100px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+            width: 500px;
+            margin: 20px auto;
+        }
+        table td { padding: 15px; color: var(--text-dark); border: 1px solid #eee; }
+        hr { border: none; height: 1px; background-color: rgba(0,0,0,0.1); margin: 40px 0; }
+        a { color: var(--accent-pink); text-decoration: none; transition: 0.3s; font-weight: bold; }
+        a:hover { text-decoration: underline; }
+    
+        /* 5. (.image-frame) */
+
+        .image-frame {
+            border: 8px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            margin: 100px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="envelope-container">
+    <div class="envelope-wrapper">
+        <div class="envelope">
+            <div class="letter">
+                <img src="605821680_2100612157342349_67635147346189926_n.jpg" alt="Valentine" style="max-width: 80%; border-radius: 10px;">
+                <p style="font-weight: bold; margin: 5px 0; color: #880e4f;">Happy Valentine's Day!</p>
+                <p style="font-size: 14px; margin: 0; color: #ad1457;">ขอบคุณที่อยู่ด้วยกันในทุกๆวันนะ love u ❤️</p>
+            </div>
+            <div class="heart-seal"></div>
+        </div>
+    </div>
+</div>
+<center>
+    <h3 style="color: var(--accent-pink); margin-top: 20px;">💖 OUR SPECIAL MOMENTS 💖</h3>
+
+    <div class="photo-gallery">
+        <img class="image-frame" src="2.jpg" width="400" height="300" style="margin: 5px;">
+        <img class="image-frame" src="1.jpg" width="400" height="300" style="margin: 5px;">
+    </div>
+</center>
+    <table style="margin: 20px auto; border-collapse: collapse;">
+        <tr>
+            <td style="padding: 10px 30px;">🦕 VIVEE 🦕</td>
+            <td style="padding: 10px 30px;">🦕 Grace 🦕</td>
+        </tr>
+    </table>
+</center>
+<center>
+    <div style="margin-top: 30px; padding: 25px; background: white; border-radius: 20px; display: inline-block; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 2px solid var(--accent-pink);">
+        <a href="https://www.youtube.com/watch?v=zNhtz0Lygik" target="_blank" 
+           style="background: linear-gradient(45deg,#EDDCC6,#A82323); color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; display: inline-block; transition: 0.3s; box-shadow: 0 4px 15px rgba(240, 98, 146, 0.4);">
+           ▶  ❤ Best Part (feat. H.E.R.) ❤
+            
+        </a>
+    </div>
+</center>
+
+
+    <script>
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-bg');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+            heart.style.opacity = Math.random() * 0.5;
+            heart.style.fontSize = Math.random() * 15 + 10 + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+        setInterval(createHeart, 400);
+    </script>
+
+</body>
+</html>
