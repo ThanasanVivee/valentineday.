@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine & Our Memories</title>
+    
+    <style>
+        /* 1. ตั้งค่าสีและ Font */
+        :root {
+            --primary-soft: #fff9f0;
+            --secondary-soft: #fdf2f2;
+            --accent-pink: #740A03;
+            --text-dark: #5d4037;
+            --envelope-color: #A82323;
+            --envelope-shadow: #EDDCC6;
+            --rose-red: #d43f5e;
+            --rose-leaf: #147a33;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-soft) 0%, var(--secondary-soft) 100%);
+            color: var(--text-dark);
+            font-family: 'Kanit', 'Tahoma', sans-serif;
+            margin: 0;
+            padding-bottom: 150px; /* เพิ่มพื้นที่ด้านล่างกันดอกไม้บังเนื้อหา */
+            overflow-x: hidden;
+            text-align: center;
+            min-height: 100vh;
+        }
+
+        /* 2. หัวใจพื้นหลัง */
+        .heart-bg {
+            position: fixed;
+            top: -5%;
+            user-select: none;
+            z-index: 0;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* --- 3. สไตล์ซองจดหมาย (ปรับปรุงให้รองรับมือถือ) --- */
+        .envelope-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 150px;
+            margin-bottom: 40px;
+            z-index: 100;
+            position: relative;
+            perspective: 1000px;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 90vw; /* ใช้หน่วย vw เพื่อให้พอดีหน้าจอ */
+            max-width: 450px;
+            height: 250px;
+            cursor: pointer;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--envelope-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* ฝาซอง */
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; z-index: 4;
+            border-top: 130px solid var(--envelope-shadow);
+            border-left: 45vw solid transparent; 
+            border-right: 45vw solid transparent;
+            transform-origin: top;
+            transition: transform 0.8s ease;
+        }
+        
+        /* แก้ไขขนาดฝาซองเมื่อจอกว้าง (Desktop) */
+        @media (min-width: 450px) {
+            .envelope::before {
+                border-left: 225px solid transparent;
+                border-right: 225px solid transparent;
+            }
+        }
+
+        .envelope::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; z-index: 3;
+            border-top: 125px solid transparent;
+            border-right: 45vw solid var(--envelope-color);
+            border-bottom: 125px solid var(--envelope-color);
+            border-left: 45vw solid var(--envelope-color);
+            border-radius: 0 0 10px 10px;
+        }
+        
+        @media (min-width: 450px) {
+            .envelope::after {
+                border-right: 225px solid var(--envelope-color);
+                border-left: 225px solid var(--envelope-color);
+            }
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 5%;
+            width: 90%;
+            height: 90%;
+            background-color: white;
+            z-index: 2;
+            padding: 15px;
+            box-sizing: border-box;
+            transition: transform 0.6s ease;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .letter img {
+            max-width: 100%;
+            max-height: 120px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .heart-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 30px;
+            height: 30px;
+            background-color: #ffffff;
+            transform: translate(-50%, -15px) rotate(-45deg); 
+            z-index: 5;
+            transition: opacity 0.3s ease;
+        }
+
+        .heart-seal::before, .heart-seal::after {
+            content: "";
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: #ffffff;
+            border-radius: 100%;
+        }
+        .heart-seal::before { top: -15px; left: 0; }
+        .heart-seal::after { left: 15px; top: 0; }
+
+        /* --- คำสั่งเปิดจดหมาย (ทั้ง Hover และ Click) --- */
+        .envelope-wrapper:hover .envelope::before,
+        .envelope-wrapper.open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper:hover .letter,
+        .envelope-wrapper.open .letter {
+            transform: translateY(-150px) scale(1.05);
+            z-index: 4; /* ให้จดหมายลอยมาข้างหน้าสุด */
+        }
+
+        .envelope-wrapper:hover .heart-seal,
+        .envelope-wrapper.open .heart-seal {
+            opacity: 0;
+        }
+
+        /* 4. สไตล์อื่นๆ */
+        .image-frame {
+            border: 8px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            margin: 10px;
+            max-width: 80vw;
+            height: auto;
+        }
+
+        table {
+            background-color: white;
+            border-radius: 50px;
+            margin: 20px auto;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        /* --- 5. สไตล์ดอกกุหลาบด้านล่าง --- */
+        .rose-container {
+            position: fixed;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1;
+            pointer-events: none; /* เพื่อไม่ให้บังการคลิก */
+        }
+
+        .rose {
+            position: relative;
+            margin: 0 10px;
+            animation: sway 3s infinite ease-in-out;
+            transform-origin: bottom center;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        .rose-petal {
+            width: 30px;
+            height: 30px;
+            background: var(--rose-red);
+            border-radius: 50% 50% 0 50%;
+            position: relative;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .rose-petal::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: var(--rose-red);
+            border-radius: 50% 50% 50% 0;
+            left: 10px;
+        }
+
+        .rose-stem {
+            width: 3px;
+            height: 100px;
+            background: var(--rose-leaf);
+            margin: 0 auto;
+        }
+
+        .rose-leaf {
+            width: 15px;
+            height: 8px;
+            background: var(--rose-leaf);
+            border-radius: 50% 0 50% 0;
+            position: absolute;
+            top: 30px;
+            left: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="envelope-container">
+    <div class="envelope-wrapper" onclick="this.classList.toggle('open')">
+        <div class="envelope">
+            <div class="letter">
+                <img src="605821680_2100612157342349_67635147346189926_n.jpg" alt="Valentine">
+                <p style="font-weight: bold; margin: 5px 0; color: #880e4f;">Happy Valentine's Day!</p>
+                <p style="font-size: 13px; margin: 0; color: #ad1457; line-height: 1.4;">
+                    ขอบคุณที่อยู่ด้วยกันในทุกๆวันนะ ถึงช่วงนี้เราจะทะเลาะกันบ่อยไปหน่อย ❤️<br> 
+                </p>
+            </div>
+            <div class="heart-seal"></div>
+        </div>
+    </div>
+</div>
+
+<center>
+    <h3 style="color: var(--accent-pink); margin-top: 20px;">💖 OUR SPECIAL MOMENTS 💖</h3>
+
+    <div class="photo-gallery">
+        <img class="image-frame" src="2.jpg" width="300">
+        <img class="image-frame" src="1.jpg" width="300">
+    </div>
+
+    <table style="border-collapse: collapse;">
+        <tr>
+            <td style="padding: 10px 20px;">🦕 VIVEE 🦕</td>
+            <td style="padding: 10px 20px;">🦕 Grace 🦕</td>
+        </tr>
+    </table>
+
+    <div style="margin: 30px 0; padding: 20px; position: relative; z-index: 100;">
+        <a href="https://www.youtube.com/watch?v=zNhtz0Lygik" target="_blank" 
+           style="background: linear-gradient(45deg,#EDDCC6,#A82323); color: white; padding: 12px 30px; border-radius: 50px; text-decoration: none; font-weight: bold; display: inline-block; box-shadow: 0 4px 15px rgba(168, 35, 35, 0.4);">
+            ▶  ❤ Best Part (feat. H.E.R.) ❤
+        </a>
+    </div>
+</center>
+
+<div class="rose-container">
+    <div class="rose"><div class="rose-petal"></div><div class="rose-stem"></div></div>
+    <div class="rose" style="animation-delay: 0.5s;"><div class="rose-petal"></div><div class="rose-stem"></div></div>
+    <div class="rose" style="animation-delay: 1.2s;"><div class="rose-petal"></div><div class="rose-stem"></div></div>
+    <div class="rose" style="animation-delay: 0.8s;"><div class="rose-petal"></div><div class="rose-stem"></div></div>
+</div>
+
+<script>
+    function createHeart() {
+        const heart = document.createElement('div');
+        heart.classList.add('heart-bg');
+        heart.innerHTML = '❤️';
+        heart.style.left = Math.random() * 100 + 'vw';
+        heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+        heart.style.opacity = Math.random() * 0.5;
+        heart.style.fontSize = Math.random() * 15 + 10 + 'px';
+        document.body.appendChild(heart);
+        setTimeout(() => { heart.remove(); }, 5000);
+    }
+    setInterval(createHeart, 400);
+</script>
+
+</body>
+</html>
